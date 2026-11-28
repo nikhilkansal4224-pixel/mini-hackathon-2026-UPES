@@ -1,0 +1,53 @@
+name: Automated Pure C Build & Package
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch: # Allows one-click manual compile from the GitHub Actions tab
+
+jobs:
+  compile:
+    name: Build Pure C Binary on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        include:
+          - os: ubuntu-latest
+            artifact_name: canteen_billing-linux-x86_64
+          - os: macos-latest
+            artifact_name: canteen_billing-macos
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Compile with GCC (C99 Strict Warnings)
+        run: |
+          make clean
+          make
+
+      - name: Automated Smoke & Verification Test
+        run: |
+          # 1. Verify clean exit on EOF
+          printf "" | ./canteen_billing
+          # 2. Verify order checkout flow
+          printf "2\n1\n2\n4\n6\n" | ./canteen_billing
+          # 3. Verify covert admin sequence
+          printf "admin\n1\n7\n6\n" | ./canteen_billing
+          echo "Automated tests passed with exit code 0!"
+
+      - name: Stage Artifact
+        run: |
+          mkdir -p dist
+          cp canteen_billing dist/${{ matrix.artifact_name }}
+
+      - name: Upload Downloadable Standalone Binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: dist/${{ matrix.artifact_name }}
+          retention-days: 90

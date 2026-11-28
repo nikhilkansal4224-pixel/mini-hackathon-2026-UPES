@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Canteen POS & Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --warning: #ca8a04;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+      --border-dark: #cbd5e1;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.07);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+      transition: transform 0.1s ease;
+    }
+
+    .brand-icon:active { transform: scale(0.92); }
+
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .brand-text p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: var(--bg-page);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .pos-layout {
+      display: grid;
+      grid-template-columns: 1fr 440px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .pos-layout { grid-template-columns: 1fr; }
+    }
+
+    .menu-panel {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .menu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      padding: 0.65rem 1rem;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-page);
+      width: 280px;
+      outline: none;
+    }
+
+    .offer-banner {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+
+    .food-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .food-card:hover {
+      border-color: var(--border-dark);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .food-icon {
+      font-size: 2.2rem;
+      margin-bottom: 0.75rem;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-page);
+      border-radius: 8px;
+    }
+
+    .food-info h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.25rem;
+    }
+
+    .food-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .food-price {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .add-btn {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.45rem 0.85rem;
+      cursor: pointer;
+    }
+
+    .food-card:hover .add-btn, .add-btn:hover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* Cart & Coupon Docket */
+    .cart-panel {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cart-header {
+      padding: 1.15rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fafafa;
+    }
+
+    .cart-header h2 { font-size: 1.1rem; font-weight: 800; }
+
+    .cart-items-list {
+      padding: 1rem 1.5rem;
+      max-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .cart-empty { padding: 2.5rem 1rem; text-align: center; color: var(--text-muted); }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem;
+      background: var(--bg-page);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+
+    .qty-btn {
+      width: 26px; height: 26px; border-radius: 6px;
+      border: 1px solid var(--border-dark); background: white;
+      font-weight: 800; cursor: pointer;
+    }
+
+    .qty-value { font-size: 0.9rem; font-weight: 700; width: 22px; text-align: center; }
+
+    /* Specific Slot for Coupons */
+    .coupon-slot-container {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+      background: #fafafa;
+    }
+
+    .coupon-slot-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    .coupon-slot-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .coupon-input {
+      flex: 1;
+      padding: 0.55rem 0.85rem;
+      border: 1px solid var(--border-dark);
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .apply-coupon-btn {
+      background: #0f172a;
+      color: white;
+      border: none;
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .coupon-applied-badge {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      padding: 0.45rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 0.5rem;
+    }
+
+    .cart-summary {
+      padding: 1.15rem 1.5rem;
+      border-top: 1px solid var(--border);
+      background: #fafafa;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .summary-row.discount-row {
+      color: #854d0e;
+      font-weight: 700;
+      background: #fef9c3;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .summary-row.total-row {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 0.6rem;
+      padding-top: 0.6rem;
+      border-top: 1px dashed var(--border-dark);
+    }
+
+    .cart-actions {
+      padding: 1rem 1.5rem;
+      background: var(--bg-card);
+    }
+
+    .checkout-btn {
+      width: 100%;
+      background: var(--success);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0.9rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
+    }
+
+    .checkout-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Table & Admin Panels */
+    .data-panel {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+    }
+
+    .styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .styled-table th {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .styled-table td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .metric-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .metric-val {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0.5rem 0 0.25rem 0;
+    }
+
+    /* Thermal Receipt Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .receipt-slip {
+      background: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      padding: 2rem 1.75rem;
+      border-radius: 16px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .receipt-header {
+      text-align: center;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px dashed #cbd5e1;
+      padding-bottom: 1rem;
+    }
+
+    .receipt-table { width: 100%; margin: 1rem 0; border-collapse: collapse; font-size: 0.85rem; }
+    .receipt-table th { text-align: left; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.4rem; color: #64748b; }
+    .receipt-table td { padding: 0.35rem 0; }
+
+    .receipt-total {
+      font-size: 1.15rem; font-weight: 800; display: flex; justify-content: space-between;
+      margin-top: 0.5rem; padding-top: 0.5rem; border-top: 2px solid #0f172a;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: #0f172a;
+      color: white;
+      padding: 0.85rem 1.25rem;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      font-size: 0.875rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <div class="brand" onclick="handleLogoTap(event)" title="3 Taps on this Logo unlocks Admin Panel">
+        <div class="brand-icon">🍔</div>
+        <div class="brand-text">
+          <h1>CAMPUS CANTEEN POS</h1>
+          <p>Mini Hackathon 2026 • UPES</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-btn active" id="tab-btn-pos" onclick="switchTab('pos')">🛒 POS Terminal</button>
+        <button class="nav-btn" id="tab-btn-history" onclick="switchTab('history')">📜 Order History</button>
+        <button class="nav-btn" id="tab-btn-admin" onclick="switchTab('admin')" style="display: none; background: #fef2f2; color: #dc2626;">🔓 Admin Mode (Exit)</button>
+      </nav>
+
+      <div class="system-status">
+        <span style="font-size: 0.75rem; font-weight: 700; color: #16a34a; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 20px;">
+          ● Standalone POS Software
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- POS Terminal Screen -->
+    <section id="screen-pos" class="tab-content active">
+      <div class="pos-layout">
+        <div class="menu-panel">
+          <div class="menu-header">
+            <input type="text" id="menu-search" class="search-input" placeholder="Search menu item..." oninput="filterMenu()">
+            <div class="offer-banner">
+              🏷️ <strong>Coupons Available:</strong> Use <code>UPES20</code> (20% OFF) or <code>FLAT50</code>
+            </div>
+          </div>
+          <div class="menu-grid" id="menu-grid"></div>
+        </div>
+
+        <!-- Active Cart & Specific Coupon Slot -->
+        <div class="cart-panel">
+          <div class="cart-header">
+            <h2>🛍️ Active Order <span id="cart-badge" style="font-size: 0.8rem; background: var(--primary); color: white; padding: 2px 8px; border-radius: 12px;">0 items</span></h2>
+            <button onclick="clearCart()" style="background: none; border: 1px solid var(--border); padding: 3px 8px; border-radius: 6px; cursor: pointer;">Clear</button>
+          </div>
+
+          <div class="cart-items-list" id="cart-list"></div>
+
+          <!-- SPECIFIC SLOT FOR COUPONS -->
+          <div class="coupon-slot-container">
+            <label class="coupon-slot-label">🎟️ Apply Coupon Code</label>
+            <div class="coupon-slot-row">
+              <input type="text" id="coupon-slot-input" class="coupon-input" placeholder="Enter coupon or code...">
+              <button class="apply-coupon-btn" onclick="applyCouponSlot()">Apply</button>
+            </div>
+            <div id="coupon-applied-display" style="display: none;" class="coupon-applied-badge">
+              <span id="coupon-badge-text">Coupon Applied</span>
+              <button onclick="removeCoupon()" style="background: none; border: none; color: #dc2626; font-weight: 800; cursor: pointer;">✕</button>
+            </div>
+          </div>
+
+          <div class="cart-summary">
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span id="cart-subtotal">₹0.00</span>
+            </div>
+            <div class="summary-row discount-row" id="cart-discount-row" style="display: none;">
+              <span id="cart-discount-label">Discount</span>
+              <span id="cart-discount">-₹0.00</span>
+            </div>
+            <div class="summary-row total-row">
+              <span>Total Payable</span>
+              <span id="cart-total" style="color: var(--success);">₹0.00</span>
+            </div>
+          </div>
+
+          <div class="cart-actions">
+            <button class="checkout-btn" id="checkout-btn" onclick="checkoutOrder()" disabled>
+              ⚡ Complete Order & Print Bill
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Order History Screen -->
+    <section id="screen-history" class="tab-content">
+      <div class="data-panel">
+        <div class="panel-header">
+          <h2>📜 Transaction Log</h2>
+          <button class="apply-coupon-btn" onclick="loadOrders()">↻ Refresh</button>
+        </div>
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Date & Time</th>
+              <th>Items Ordered</th>
+              <th>Coupon</th>
+              <th>Discount</th>
+              <th>Net Total</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Admin Panel (Concealed) -->
+    <section id="screen-admin" class="tab-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; background: #0f172a; color: white; padding: 1rem 1.5rem; border-radius: 12px; margin-bottom: 1.5rem;">
+        <div>
+          <h3 style="font-size: 1.1rem; font-weight: 800;">ADMIN CONTROL PANEL</h3>
+          <p style="font-size: 0.75rem; color: #94a3b8;">Unlocked via 3-Tap Logo / Coupon Backdoor Key</p>
+        </div>
+        <button onclick="exitAdminMode()" style="background: #dc2626; color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 700; cursor: pointer;">
+          🔒 Lock & Return to POS
+        </button>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-title">Net Revenue</div>
+          <div class="metric-val" id="metric-revenue" style="color: var(--success);">₹0.00</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">Completed Orders</div>
+          <div class="metric-val" id="metric-orders">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">Items Sold</div>
+          <div class="metric-val" id="metric-items">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">Customer Discounts Given</div>
+          <div class="metric-val" id="metric-discounts" style="color: #ca8a04;">₹0.00</div>
+        </div>
+      </div>
+
+      <!-- Menu Manager -->
+      <div class="data-panel" style="margin-bottom: 2rem;">
+        <div class="panel-header"><h2>🍽️ Menu Item Management</h2></div>
+        <div style="display: flex; gap: 10px; margin-bottom: 1.25rem;">
+          <input type="text" id="new-item-name" class="coupon-input" placeholder="New Item Name">
+          <input type="number" id="new-item-price" class="coupon-input" placeholder="Price (₹)" style="max-width: 140px;">
+          <button class="apply-coupon-btn" style="background: var(--primary);" onclick="adminAddMenuItem()">+ Add Item</button>
+        </div>
+        <table class="styled-table">
+          <thead>
+            <tr><th>ID</th><th>Item Name</th><th>Price (₹)</th><th>Action</th></tr>
+          </thead>
+          <tbody id="admin-menu-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Receipt Slip -->
+  <div class="modal-overlay" id="receipt-modal">
+    <div class="receipt-slip">
+      <div class="receipt-header">
+        <h3>CAMPUS CANTEEN</h3>
+        <p>UPES Mini Hackathon 2026</p>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.35rem;">
+        <span>Order Number:</span>
+        <strong id="rcpt-order-id">#1001</strong>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.75rem;">
+        <span>Date & Time:</span>
+        <span id="rcpt-date">--</span>
+      </div>
+      <table class="receipt-table">
+        <thead>
+          <tr><th>Item</th><th style="text-align: center;">Qty</th><th style="text-align: right;">Amount</th></tr>
+        </thead>
+        <tbody id="rcpt-items-tbody"></tbody>
+      </table>
+      <div style="border-top: 1px dashed #cbd5e1; padding-top: 0.5rem;">
+        <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.25rem;">
+          <span>Subtotal:</span>
+          <span id="rcpt-subtotal">₹0.00</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: #ca8a04; margin-bottom: 0.25rem;" id="rcpt-disc-row">
+          <span id="rcpt-disc-label">Discount:</span>
+          <span id="rcpt-discount">-₹0.00</span>
+        </div>
+        <div class="receipt-total">
+          <span>TOTAL PAID:</span>
+          <span id="rcpt-total" style="color: var(--success);">₹0.00</span>
+        </div>
+      </div>
+      <div style="text-align: center; margin-top: 1.25rem; font-size: 0.75rem; color: #64748b;">
+        <p>★ Thank you! Enjoy your meal! ★</p>
+      </div>
+      <div style="display: flex; gap: 8px; margin-top: 1.25rem;">
+        <button class="apply-coupon-btn" style="flex: 1;" onclick="window.print()">🖨️ Print</button>
+        <button onclick="closeReceiptModal()" style="border: 1px solid var(--border); padding: 0.6rem 1rem; border-radius: 6px; cursor: pointer;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Notice</div>
+
+  <script>
+    let menuItems = [
+      { id: 1, name: "Masala Dosa", price: 60.0 },
+      { id: 2, name: "Paneer Roll", price: 80.0 },
+      { id: 3, name: "Veg Biryani", price: 110.0 },
+      { id: 4, name: "Samosa (2 pcs)", price: 30.0 },
+      { id: 5, name: "Cold Coffee", price: 50.0 },
+      { id: 6, name: "Masala Chai", price: 25.0 },
+      { id: 7, name: "Butter Naan", price: 35.0 }
+    ];
+
+    let cart = [];
+    let appliedCoupon = null; // { code: 'UPES20', type: 'pct', val: 0.20, label: 'Coupon UPES20 (20% OFF)' }
+    let tapCount = 0;
+    let tapTimer = null;
+
+    // 1. ACCESS METHOD 1: 3 TAPS ON THE 🍔 LOGO
+    function handleLogoTap(e) {
+      tapCount++;
+      if (tapCount === 1) {
+        tapTimer = setTimeout(() => {
+          if (tapCount < 3) switchTab('pos');
+          tapCount = 0;
+        }, 900);
+      } else if (tapCount >= 3) {
+        clearTimeout(tapTimer);
+        tapCount = 0;
+        enterAdminMode("3 Taps on Canteen Logo");
+      }
+    }
+
+    // 2. ACCESS METHOD 2: "admin123" TYPED IN COUPON SLOT + REAL COUPON ENGINE
+    function applyCouponSlot() {
+      const input = document.getElementById('coupon-slot-input');
+      const val = input.value.trim();
+      if (!val) return;
+
+      // COVERT ADMIN TRIGGER: If "admin123" is typed in coupon slot
+      if (val === "admin123" || val.toLowerCase() === "admin") {
+        input.value = "";
+        enterAdminMode("Coupon Slot Secret Key (admin123)");
+        return;
+      }
+
+      const upper = val.toUpperCase();
+      if (upper === "UPES2026" || upper === "UPES20") {
+        appliedCoupon = { code: upper, type: 'pct', val: 0.20, label: `Coupon ${upper} (20% OFF)` };
+        showToast("🎉 Coupon Applied: 20% OFF on order!");
+      } else if (upper === "SAVE15") {
+        appliedCoupon = { code: upper, type: 'pct', val: 0.15, label: "Coupon SAVE15 (15% OFF)" };
+        showToast("🎉 Coupon Applied: 15% OFF!");
+      } else if (upper === "FLAT50") {
+        appliedCoupon = { code: upper, type: 'flat', val: 50.0, label: "Coupon FLAT50 (Flat ₹50 OFF)" };
+        showToast("🎉 Coupon Applied: Flat ₹50 OFF!");
+      } else {
+        showToast("Invalid coupon code", true);
+        return;
+      }
+
+      input.value = "";
+      document.getElementById('coupon-applied-display').style.display = 'flex';
+      document.getElementById('coupon-badge-text').textContent = `✔ ${appliedCoupon.label}`;
+      renderCart();
+    }
+
+    function removeCoupon() {
+      appliedCoupon = null;
+      document.getElementById('coupon-applied-display').style.display = 'none';
+      renderCart();
+      showToast("Coupon removed");
+    }
+
+    // Admin Control Panel Handlers
+    function enterAdminMode(source) {
+      document.getElementById('tab-btn-admin').style.display = 'inline-flex';
+      switchTab('admin');
+      renderAdminMenu();
+      loadAdminAnalytics();
+      showToast(`🔓 Admin Panel Unlocked via ${source}!`);
+    }
+
+    function exitAdminMode() {
+      document.getElementById('tab-btn-admin').style.display = 'none';
+      switchTab('pos');
+      showToast("🔒 Admin Panel Locked");
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(`screen-${tab}`).classList.add('active');
+      document.getElementById(`tab-btn-${tab}`).classList.add('active');
+      if (tab === 'history') loadOrders();
+    }
+
+    // Menu Display
+    function renderMenuGrid(items) {
+      const grid = document.getElementById('menu-grid');
+      grid.innerHTML = '';
+      items.forEach(it => {
+        const card = document.createElement('div');
+        card.className = 'food-card';
+        card.onclick = () => addToCart(it);
+        card.innerHTML = `
+          <div>
+            <div class="food-icon">🍽️</div>
+            <div class="food-info">
+              <span style="font-size:0.7rem; font-weight:700; color:#64748b;">ID #${it.id}</span>
+              <h3>${it.name}</h3>
+            </div>
+          </div>
+          <div class="food-footer">
+            <span class="food-price">₹${it.price.toFixed(2)}</span>
+            <button class="add-btn">+ Add</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterMenu() {
+      const q = document.getElementById('menu-search').value.toLowerCase();
+      renderMenuGrid(menuItems.filter(it => it.name.toLowerCase().includes(q)));
+    }
+
+    // Cart Calculation
+    function addToCart(it) {
+      const existing = cart.find(c => c.itemId === it.id);
+      if (existing) existing.quantity++;
+      else cart.push({ itemId: it.id, name: it.name, unitPrice: it.price, quantity: 1 });
+      renderCart();
+      showToast(`Added ${it.name}`);
+    }
+
+    function updateQty(id, delta) {
+      const it = cart.find(c => c.itemId === id);
+      if (!it) return;
+      it.quantity += delta;
+      if (it.quantity <= 0) cart = cart.filter(c => c.itemId !== id);
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      removeCoupon();
+    }
+
+    function renderCart() {
+      const list = document.getElementById('cart-list');
+      const badge = document.getElementById('cart-badge');
+      const btn = document.getElementById('checkout-btn');
+      const totalQty = cart.reduce((s, c) => s + c.quantity, 0);
+      badge.textContent = `${totalQty} items`;
+
+      if (cart.length === 0) {
+        list.innerHTML = `<div class="cart-empty"><p>Your order is empty.<br>Click any item to add.</p></div>`;
+        document.getElementById('cart-subtotal').textContent = '₹0.00';
+        document.getElementById('cart-discount-row').style.display = 'none';
+        document.getElementById('cart-total').textContent = '₹0.00';
+        btn.disabled = true;
+        return;
+      }
+
+      list.innerHTML = '';
+      let subtotal = 0;
+      cart.forEach(it => {
+        const itemTot = it.unitPrice * it.quantity;
+        subtotal += itemTot;
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+        row.innerHTML = `
+          <div><strong>${it.name}</strong><br><small style="color:#64748b;">₹${it.unitPrice.toFixed(2)}</small></div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="updateQty(${it.itemId}, -1)">-</button>
+            <span class="qty-value">${it.quantity}</span>
+            <button class="qty-btn" onclick="updateQty(${it.itemId}, 1)">+</button>
+            <span style="font-weight:800; min-width:60px; text-align:right;">₹${itemTot.toFixed(2)}</span>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      // Calculate Discount (Coupon vs Volume)
+      let discount = 0;
+      let discLabel = "Discount";
+
+      if (appliedCoupon) {
+        if (appliedCoupon.type === 'pct') discount = subtotal * appliedCoupon.val;
+        else if (appliedCoupon.type === 'flat') discount = Math.min(subtotal, appliedCoupon.val);
+        discLabel = appliedCoupon.label;
+      } else if (subtotal > 200.0) {
+        discount = subtotal * 0.10;
+        discLabel = "Volume Discount (10% > ₹200)";
+      }
+
+      const total = Math.max(0, subtotal - discount);
+
+      document.getElementById('cart-subtotal').textContent = `₹${subtotal.toFixed(2)}`;
+      const dRow = document.getElementById('cart-discount-row');
+      if (discount > 0) {
+        dRow.style.display = 'flex';
+        document.getElementById('cart-discount-label').textContent = discLabel;
+        document.getElementById('cart-discount').textContent = `-₹${discount.toFixed(2)}`;
+      } else {
+        dRow.style.display = 'none';
+      }
+      document.getElementById('cart-total').textContent = `₹${total.toFixed(2)}`;
+      btn.disabled = false;
+    }
+
+    // Checkout
+    function checkoutOrder() {
+      if (cart.length === 0) return;
+      const subtotal = cart.reduce((s, c) => s + (c.unitPrice * c.quantity), 0);
+      let discount = 0;
+      let discLabel = "Discount";
+
+      if (appliedCoupon) {
+        if (appliedCoupon.type === 'pct') discount = subtotal * appliedCoupon.val;
+        else if (appliedCoupon.type === 'flat') discount = Math.min(subtotal, appliedCoupon.val);
+        discLabel = appliedCoupon.label;
+      } else if (subtotal > 200.0) {
+        discount = subtotal * 0.10;
+        discLabel = "Volume Discount (10%)";
+      }
+
+      const finalTotal = Math.max(0, subtotal - discount);
+      const orders = JSON.parse(localStorage.getItem('pos_orders') || '[]');
+      const orderId = orders.length > 0 ? Math.max(...orders.map(o => o.orderId)) + 1 : 1001;
+
+      const receipt = {
+        orderId,
+        dateStr: new Date().toLocaleString(),
+        items: [...cart],
+        subtotal,
+        discount,
+        discountLabel: discLabel,
+        couponCode: appliedCoupon ? appliedCoupon.code : 'NONE',
+        finalTotal
+      };
+
+      orders.push(receipt);
+      localStorage.setItem('pos_orders', JSON.stringify(orders));
+
+      showReceipt(receipt);
+      clearCart();
+      showToast(`Order #${orderId} Completed!`);
+    }
+
+    function showReceipt(rcpt) {
+      document.getElementById('rcpt-order-id').textContent = `#${rcpt.orderId}`;
+      document.getElementById('rcpt-date').textContent = rcpt.dateStr;
+      const tb = document.getElementById('rcpt-items-tbody');
+      tb.innerHTML = '';
+      rcpt.items.forEach(it => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${it.name}</td><td style="text-align:center;">${it.quantity}</td><td style="text-align:right;">₹${(it.unitPrice*it.quantity).toFixed(2)}</td>`;
+        tb.appendChild(tr);
+      });
+      document.getElementById('rcpt-subtotal').textContent = `₹${rcpt.subtotal.toFixed(2)}`;
+      if (rcpt.discount > 0) {
+        document.getElementById('rcpt-disc-row').style.display = 'flex';
+        document.getElementById('rcpt-disc-label').textContent = rcpt.discountLabel;
+        document.getElementById('rcpt-discount').textContent = `-₹${rcpt.discount.toFixed(2)}`;
+      } else {
+        document.getElementById('rcpt-disc-row').style.display = 'none';
+      }
+      document.getElementById('rcpt-total').textContent = `₹${rcpt.finalTotal.toFixed(2)}`;
+      document.getElementById('receipt-modal').classList.add('active');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-modal').classList.remove('active');
+    }
+
+    function loadOrders() {
+      const orders = JSON.parse(localStorage.getItem('pos_orders') || '[]');
+      const tb = document.getElementById('history-tbody');
+      tb.innerHTML = '';
+      if (orders.length === 0) {
+        tb.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:2rem; color:#94a3b8;">No orders recorded yet.</td></tr>`;
+        return;
+      }
+      [...orders].reverse().forEach(o => {
+        const tr = document.createElement('tr');
+        const itStr = o.items.map(i => `${i.quantity}x ${i.name}`).join(', ');
+        tr.innerHTML = `
+          <td><strong>#${o.orderId}</strong></td>
+          <td><small>${o.dateStr}</small></td>
+          <td>${itStr}</td>
+          <td><span style="font-size:0.75rem; background:#f1f5f9; padding:2px 6px; border-radius:4px;">${o.couponCode || 'NONE'}</span></td>
+          <td style="color:#ca8a04;">${o.discount > 0 ? '-₹' + o.discount.toFixed(2) : '₹0.00'}</td>
+          <td><strong style="color:var(--success);">₹${o.finalTotal.toFixed(2)}</strong></td>
+          <td><button class="add-btn" onclick='showReceipt(${JSON.stringify(o)})'>View</button></td>
+        `;
+        tb.appendChild(tr);
+      });
+    }
+
+    function loadAdminAnalytics() {
+      const orders = JSON.parse(localStorage.getItem('pos_orders') || '[]');
+      const rev = orders.reduce((s, o) => s + o.finalTotal, 0);
+      const disc = orders.reduce((s, o) => s + o.discount, 0);
+      const itemsCount = orders.reduce((s, o) => s + o.items.reduce((si, i) => si + i.quantity, 0), 0);
+
+      document.getElementById('metric-revenue').textContent = `₹${rev.toFixed(2)}`;
+      document.getElementById('metric-orders').textContent = orders.length;
+      document.getElementById('metric-items').textContent = itemsCount;
+      document.getElementById('metric-discounts').textContent = `₹${disc.toFixed(2)}`;
+    }
+
+    function renderAdminMenu() {
+      const tb = document.getElementById('admin-menu-tbody');
+      tb.innerHTML = '';
+      menuItems.forEach(it => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>#${it.id}</td>
+          <td><strong>${it.name}</strong></td>
+          <td>₹${it.price.toFixed(2)}</td>
+          <td><button onclick="adminRemoveItem(${it.id})" style="border:none; color:#dc2626; cursor:pointer;">Delete</button></td>
+        `;
+        tb.appendChild(tr);
+      });
+    }
+
+    function adminAddMenuItem() {
+      const name = document.getElementById('new-item-name').value.trim();
+      const price = parseFloat(document.getElementById('new-item-price').value);
+      if (!name || isNaN(price) || price <= 0) return showToast("Invalid name or price", true);
+      const id = menuItems.length > 0 ? Math.max(...menuItems.map(m => m.id)) + 1 : 1;
+      menuItems.push({ id, name, price });
+      document.getElementById('new-item-name').value = '';
+      document.getElementById('new-item-price').value = '';
+      renderMenuGrid(menuItems);
+      renderAdminMenu();
+      showToast(`Added ${name}!`);
+    }
+
+    function adminRemoveItem(id) {
+      menuItems = menuItems.filter(m => m.id !== id);
+      renderMenuGrid(menuItems);
+      renderAdminMenu();
+      showToast("Item deleted");
+    }
+
+    function showToast(msg, isErr = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = isErr ? '#dc2626' : '#0f172a';
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    // Initialize
+    renderMenuGrid(menuItems);
+  </script>
+</body>
+</html>

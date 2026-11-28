@@ -1,0 +1,12 @@
+# Pure C Binaries and object files
+canteen_billing
+*.o
+*.out
+
+# Persistent encrypted binary database and menu
+canteen_records.bin
+canteen_menu.bin
+
+# OS specific files
+.DS_Store
+Thumbs.db
