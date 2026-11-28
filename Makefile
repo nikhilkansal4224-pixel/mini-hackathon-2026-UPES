@@ -22,11 +22,13 @@ $(BIN): $(OBJS)
 app:
 ifeq ($(shell uname -s 2>/dev/null),Darwin)
 	@mkdir -p "Campus Canteen.app/Contents/MacOS" "Campus Canteen.app/Contents/Resources"
-	clang -framework Cocoa -framework WebKit gui_macos.m -o "Campus Canteen.app/Contents/MacOS/CampusCanteen"
+	clang -arch arm64 -arch x86_64 -framework Cocoa -framework WebKit gui_macos.m -o "Campus Canteen.app/Contents/MacOS/CampusCanteen"
 	@cp -f AppIcon.icns "Campus Canteen.app/Contents/Resources/AppIcon.icns" 2>/dev/null || true
 	@cp -f public/index.html "Campus Canteen.app/Contents/Resources/index.html"
 	@cp -f Info.plist "Campus Canteen.app/Contents/Info.plist"
-	@echo "Built native desktop app: 'Campus Canteen.app'"
+	@xattr -cr "Campus Canteen.app"
+	@codesign --force --deep --sign - "Campus Canteen.app"
+	@echo "Built and signed universal native desktop app: 'Campus Canteen.app'"
 endif
 
 # Run native desktop window

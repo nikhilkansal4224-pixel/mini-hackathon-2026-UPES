@@ -292,15 +292,17 @@
         </div>
 
         <div class="os-card">
-          <h3>🍏 macOS Gatekeeper Verification</h3>
+          <h3>🍏 macOS Gatekeeper / "App is damaged" Fix</h3>
           <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem;">
-            When opening <code>Campus Canteen.app</code> on macOS:
+            If macOS reports <em>"“Campus Canteen” is damaged and can’t be opened"</em>:
           </p>
           <ol class="step-list">
-            <li>Open the DMG and drag <strong>Campus Canteen</strong> to <strong>Applications</strong>.</li>
-            <li><strong>Right-click</strong> (or Control-click) <code>Campus Canteen.app</code> in Applications and select <strong>Open</strong>.</li>
-            <li>Click <strong>"Open"</strong> in the verification prompt.</li>
-            <li><em>Optional terminal alternative:</em> <code>xattr -cr "/Applications/Campus Canteen.app"</code></li>
+            <li>Drag <strong>Campus Canteen</strong> from the DMG into your <strong>/Applications</strong> folder.</li>
+            <li>Open the macOS <strong>Terminal</strong> app and run:
+              <br><code style="display:inline-block; margin-top:0.35rem; font-weight:700;">xattr -cr "/Applications/Campus Canteen.app"</code>
+            </li>
+            <li>Press Enter. This instantly removes the web download quarantine attribute.</li>
+            <li>Double-click <strong>Campus Canteen</strong> in Applications. It will open immediately in its native window!</li>
           </ol>
         </div>
       </div>

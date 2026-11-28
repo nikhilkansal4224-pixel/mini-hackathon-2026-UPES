@@ -34,6 +34,8 @@ jobs:
           mkdir -p dmg_root
           cp -R "Campus Canteen.app" dmg_root/
           ln -s /Applications dmg_root/Applications
+          xattr -cr dmg_root/"Campus Canteen.app"
+          codesign --force --deep --sign - dmg_root/"Campus Canteen.app"
           mkdir -p dist
           hdiutil create -volname "Campus Canteen" -srcfolder dmg_root -ov -format UDZO "dist/Campus_Canteen_macOS_Installer.dmg"
 
