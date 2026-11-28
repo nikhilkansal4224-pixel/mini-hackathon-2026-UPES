@@ -70,15 +70,15 @@ jobs:
       - name: Compile Windows C Executables
         shell: cmd
         run: |
-          gcc -Wall -Wextra -pedantic -std=c99 main.c menu.c billing.c storage.c admin.c -o canteen_billing.exe
-          gcc -mwindows gui_windows.c -o CampusCanteen_Windows.exe
+          gcc -Wall -Wextra -pedantic -std=c99 -Iinclude src/main.c src/menu.c src/billing.c src/storage.c src/admin.c -o canteen_billing.exe
+          gcc -mwindows platforms/windows/gui_windows.c -o CampusCanteen_Windows.exe
           if not exist dist mkdir dist
 
       - name: Build Windows Setup Wizard via NSIS
         shell: cmd
         run: |
           set "PATH=%PATH%;C:\Program Files (x86)\NSIS;C:\Program Files\NSIS"
-          makensis.exe installer_windows.nsi
+          makensis.exe platforms/windows/installer.nsi
 
       - name: Upload Windows Installer Artifact
         uses: actions/upload-artifact@v4
@@ -99,8 +99,8 @@ jobs:
 
       - name: Compile Linux C Executables
         run: |
-          gcc -Wall -Wextra -pedantic -std=c99 main.c menu.c billing.c storage.c admin.c -o canteen_billing
-          gcc -Wall -Wextra -pedantic -std=c99 -D_POSIX_C_SOURCE=200809L gui_linux.c -o campus-canteen-gui
+          gcc -Wall -Wextra -pedantic -std=c99 -Iinclude src/main.c src/menu.c src/billing.c src/storage.c src/admin.c -o canteen_billing
+          gcc -Wall -Wextra -pedantic -std=c99 -D_POSIX_C_SOURCE=200809L platforms/linux/gui_linux.c -o campus-canteen-gui
 
       - name: Smoke Test CLI
         run: |
@@ -119,9 +119,9 @@ jobs:
           cp canteen_billing deb_package/usr/bin/campus-canteen-cli
           cp campus-canteen-gui deb_package/usr/bin/campus-canteen
           cp public/index.html deb_package/usr/share/campus-canteen/public/
-          cp app_icon.png deb_package/usr/share/pixmaps/campus-canteen.png
-          cp campus-canteen.desktop deb_package/usr/share/applications/
-          cp debian_control deb_package/DEBIAN/control
+          cp platforms/linux/app_icon.png deb_package/usr/share/pixmaps/campus-canteen.png
+          cp platforms/linux/campus-canteen.desktop deb_package/usr/share/applications/
+          cp platforms/linux/debian_control deb_package/DEBIAN/control
 
           dpkg-deb --build deb_package "dist/campus-canteen_1.0.0_amd64.deb"
 
