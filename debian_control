@@ -1,0 +1,9 @@
+Package: campus-canteen
+Version: 1.0.0
+Section: utils
+Priority: optional
+Architecture: amd64
+Maintainer: UPES Campus Canteen Team <support@upes.ac.in>
+Description: Campus Canteen POS Software
+ Standalone Point of Sale software for UPES Campus Canteen.
+ Features coupon discounts, encrypted binary databases, and covert admin controls.

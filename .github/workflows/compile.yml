@@ -116,18 +116,7 @@ jobs:
           cp public/index.html deb_package/usr/share/campus-canteen/public/
           cp app_icon.png deb_package/usr/share/pixmaps/campus-canteen.png
           cp campus-canteen.desktop deb_package/usr/share/applications/
-
-          cat << 'EOF' > deb_package/DEBIAN/control
-Package: campus-canteen
-Version: 1.0.0
-Section: utils
-Priority: optional
-Architecture: amd64
-Maintainer: UPES Campus Canteen Team <support@upes.ac.in>
-Description: Campus Canteen POS Software
- Standalone Point of Sale software for UPES Campus Canteen.
- Features coupon discounts, encrypted binary databases, and covert admin controls.
-EOF
+          cp debian_control deb_package/DEBIAN/control
 
           dpkg-deb --build deb_package "dist/campus-canteen_1.0.0_amd64.deb"
 
