@@ -2,6 +2,9 @@
 canteen_billing
 *.o
 *.out
+*.exe
+*.app/
+*.zip
 
 # Persistent encrypted binary database and menu
 canteen_records.bin

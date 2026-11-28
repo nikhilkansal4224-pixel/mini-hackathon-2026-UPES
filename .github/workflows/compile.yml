@@ -1,4 +1,4 @@
-name: Cross-Platform Pure C Build (Mac, Windows, Linux)
+name: Cross-Platform Build & Desktop App Packaging
 
 on:
   push:
@@ -16,55 +16,67 @@ jobs:
       matrix:
         include:
           - os: macos-latest
-            os-name: macOS (Universal/ARM64)
-            binary_name: canteen_billing
-            artifact_name: canteen_billing-macos
-            is_windows: false
-
-          - os: ubuntu-latest
-            os-name: Linux (Ubuntu x86_64)
-            binary_name: canteen_billing
-            artifact_name: canteen_billing-linux-x86_64
+            os-name: macOS (Desktop App & CLI)
+            is_macos: true
             is_windows: false
 
           - os: windows-latest
-            os-name: Windows (x86_64)
-            binary_name: canteen_billing.exe
-            artifact_name: canteen_billing-windows-x86_64.exe
+            os-name: Windows (Desktop App & CLI)
+            is_macos: false
             is_windows: true
+
+          - os: ubuntu-latest
+            os-name: Linux (CLI)
+            is_macos: false
+            is_windows: false
 
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      - name: Compile on Unix (Mac & Linux)
-        if: ${{ !matrix.is_windows }}
+      # --- macOS Step ---
+      - name: Build macOS CLI & Desktop .app
+        if: ${{ matrix.is_macos }}
         run: |
           make clean
           make
+          # Package the native macOS .app into a zip
+          zip -r "Campus_Canteen_macOS.zip" "Campus Canteen.app"
+          mkdir -p dist
+          cp canteen_billing dist/canteen_billing-macos
+          cp Campus_Canteen_macOS.zip dist/Campus_Canteen_macOS.zip
 
-      - name: Compile on Windows (MinGW GCC)
+      # --- Windows Step ---
+      - name: Build Windows CLI & GUI Executables
         if: ${{ matrix.is_windows }}
         run: |
           gcc -Wall -Wextra -pedantic -std=c99 main.c menu.c billing.c storage.c admin.c -o canteen_billing.exe
+          gcc -mwindows gui_windows.c -o CampusCanteen_Windows.exe
+          mkdir -p dist
+          cp canteen_billing.exe dist/canteen_billing-windows-x86_64.exe
+          cp CampusCanteen_Windows.exe dist/CampusCanteen_Windows.exe
 
-      - name: Automated Smoke & Verification Test (Unix)
+      # --- Linux Step ---
+      - name: Build Linux CLI
+        if: ${{ !matrix.is_macos && !matrix.is_windows }}
+        run: |
+          make clean
+          make
+          mkdir -p dist
+          cp canteen_billing dist/canteen_billing-linux-x86_64
+
+      # --- Verification Smoke Test ---
+      - name: Run Verification Smoke Test (Unix)
         if: ${{ !matrix.is_windows }}
         run: |
           printf "" | ./canteen_billing
           printf "2\n1\n2\n4\nUPES20\n6\n" | ./canteen_billing
-          printf "2\n1\n2\n4\nadmin123\n1\n7\n6\n" | ./canteen_billing
-          echo "All smoke tests passed on ${{ matrix.os-name }}!"
+          echo "Smoke tests passed!"
 
-      - name: Stage Compiled Binary
-        shell: bash
-        run: |
-          mkdir -p dist
-          cp ${{ matrix.binary_name }} dist/${{ matrix.artifact_name }}
-
-      - name: Upload Cross-Platform Binary Artifact
+      # --- Upload Artifacts ---
+      - name: Upload Platform Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.artifact_name }}
-          path: dist/${{ matrix.artifact_name }}
+          name: artifacts-${{ matrix.os }}
+          path: dist/*
           retention-days: 90

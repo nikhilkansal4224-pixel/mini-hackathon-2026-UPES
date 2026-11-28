@@ -10,7 +10,7 @@ else
     BIN = $(TARGET)
 endif
 
-all: $(BIN)
+all: $(BIN) app
 
 $(BIN): $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $^
@@ -18,11 +18,29 @@ $(BIN): $(OBJS)
 %.o: %.c canteen.h ui.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
+# Build macOS Native .app Desktop Application
+app:
+ifeq ($(shell uname -s 2>/dev/null),Darwin)
+	@mkdir -p "Campus Canteen.app/Contents/MacOS" "Campus Canteen.app/Contents/Resources"
+	clang -framework Cocoa -framework WebKit gui_macos.m -o "Campus Canteen.app/Contents/MacOS/CampusCanteen"
+	@cp -f AppIcon.icns "Campus Canteen.app/Contents/Resources/AppIcon.icns" 2>/dev/null || true
+	@cp -f public/index.html "Campus Canteen.app/Contents/Resources/index.html"
+	@cp -f Info.plist "Campus Canteen.app/Contents/Info.plist"
+	@echo "Built native desktop app: 'Campus Canteen.app'"
+endif
+
+# Run native desktop window
+run-app: app
+ifeq ($(shell uname -s 2>/dev/null),Darwin)
+	open "Campus Canteen.app"
+endif
+
 run: $(BIN)
 	./$(BIN)
 
 clean:
 	rm -f $(OBJS) $(TARGET) $(TARGET).exe
+	rm -rf "Campus Canteen.app"
 
 clean-all: clean
 	rm -f canteen_records.bin canteen_menu.bin
