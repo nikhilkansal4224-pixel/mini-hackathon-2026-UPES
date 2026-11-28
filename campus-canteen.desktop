@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Campus Canteen POS
+Comment=Standalone Modern POS Software for UPES Campus Canteen
+Exec=/usr/bin/campus-canteen
+Icon=campus-canteen
+Terminal=false
+Categories=Office;Finance;Utility;
+StartupNotify=true

@@ -1,82 +1,197 @@
-name: Cross-Platform Build & Desktop App Packaging
+name: Build & Release Cross-Platform Installers
 
 on:
   push:
     branches: [ "main", "master" ]
+    tags: [ "v*" ]
   pull_request:
     branches: [ "main", "master" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  build:
-    name: Build on ${{ matrix.os-name }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-latest
-            os-name: macOS (Desktop App & CLI)
-            is_macos: true
-            is_windows: false
-
-          - os: windows-latest
-            os-name: Windows (Desktop App & CLI)
-            is_macos: false
-            is_windows: true
-
-          - os: ubuntu-latest
-            os-name: Linux (CLI)
-            is_macos: false
-            is_windows: false
-
+  # -----------------------------------------------------------
+  # macOS Installer Build (.dmg)
+  # -----------------------------------------------------------
+  build-macos:
+    name: Build macOS Installer (.dmg)
+    runs-on: macos-latest
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      # --- macOS Step ---
-      - name: Build macOS CLI & Desktop .app
-        if: ${{ matrix.is_macos }}
+      - name: Build Native macOS App Bundle
         run: |
           make clean
           make
-          # Package the native macOS .app into a zip
-          zip -r "Campus_Canteen_macOS.zip" "Campus Canteen.app"
-          mkdir -p dist
-          cp canteen_billing dist/canteen_billing-macos
-          cp Campus_Canteen_macOS.zip dist/Campus_Canteen_macOS.zip
 
-      # --- Windows Step ---
-      - name: Build Windows CLI & GUI Executables
-        if: ${{ matrix.is_windows }}
+      - name: Create macOS DMG Installer
         run: |
-          gcc -Wall -Wextra -pedantic -std=c99 main.c menu.c billing.c storage.c admin.c -o canteen_billing.exe
-          gcc -mwindows gui_windows.c -o CampusCanteen_Windows.exe
+          mkdir -p dmg_root
+          cp -R "Campus Canteen.app" dmg_root/
+          ln -s /Applications dmg_root/Applications
           mkdir -p dist
-          cp canteen_billing.exe dist/canteen_billing-windows-x86_64.exe
-          cp CampusCanteen_Windows.exe dist/CampusCanteen_Windows.exe
+          hdiutil create -volname "Campus Canteen" -srcfolder dmg_root -ov -format UDZO "dist/Campus_Canteen_macOS_Installer.dmg"
 
-      # --- Linux Step ---
-      - name: Build Linux CLI
-        if: ${{ !matrix.is_macos && !matrix.is_windows }}
-        run: |
-          make clean
-          make
-          mkdir -p dist
-          cp canteen_billing dist/canteen_billing-linux-x86_64
-
-      # --- Verification Smoke Test ---
-      - name: Run Verification Smoke Test (Unix)
-        if: ${{ !matrix.is_windows }}
+      - name: Smoke Test CLI
         run: |
           printf "" | ./canteen_billing
           printf "2\n1\n2\n4\nUPES20\n6\n" | ./canteen_billing
-          echo "Smoke tests passed!"
 
-      # --- Upload Artifacts ---
-      - name: Upload Platform Artifacts
+      - name: Upload macOS Installer Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: artifacts-${{ matrix.os }}
-          path: dist/*
-          retention-days: 90
+          name: installer-macos
+          path: dist/Campus_Canteen_macOS_Installer.dmg
+          retention-days: 14
+
+  # -----------------------------------------------------------
+  # Windows Installer Build (.exe Setup Wizard)
+  # -----------------------------------------------------------
+  build-windows:
+    name: Build Windows Installer (.exe)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup NSIS Compiler
+        run: |
+          if (!(Get-Command makensis -ErrorAction SilentlyContinue)) {
+            choco install nsis -y
+          }
+
+      - name: Compile Windows C Executables
+        shell: cmd
+        run: |
+          gcc -Wall -Wextra -pedantic -std=c99 main.c menu.c billing.c storage.c admin.c -o canteen_billing.exe
+          gcc -mwindows gui_windows.c -o CampusCanteen_Windows.exe
+          mkdir dist
+
+      - name: Build Windows Setup Wizard via NSIS
+        shell: cmd
+        run: |
+          makensis installer_windows.nsi
+
+      - name: Upload Windows Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-windows
+          path: dist/Campus_Canteen_Windows_Setup.exe
+          retention-days: 14
+
+  # -----------------------------------------------------------
+  # Linux Package Build (.deb & .tar.gz)
+  # -----------------------------------------------------------
+  build-linux:
+    name: Build Linux Package (.deb & .tar.gz)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Compile Linux C Executables
+        run: |
+          gcc -Wall -Wextra -pedantic -std=c99 main.c menu.c billing.c storage.c admin.c -o canteen_billing
+          gcc -Wall -Wextra -pedantic -std=c99 -D_POSIX_C_SOURCE=200809L gui_linux.c -o campus-canteen-gui
+
+      - name: Smoke Test CLI
+        run: |
+          printf "" | ./canteen_billing
+          printf "2\n1\n2\n4\nUPES20\n6\n" | ./canteen_billing
+
+      - name: Build Debian (.deb) Package and Portable Tarball
+        run: |
+          mkdir -p dist
+          mkdir -p deb_package/DEBIAN
+          mkdir -p deb_package/usr/bin
+          mkdir -p deb_package/usr/share/campus-canteen/public
+          mkdir -p deb_package/usr/share/applications
+          mkdir -p deb_package/usr/share/pixmaps
+
+          cp canteen_billing deb_package/usr/bin/campus-canteen-cli
+          cp campus-canteen-gui deb_package/usr/bin/campus-canteen
+          cp public/index.html deb_package/usr/share/campus-canteen/public/
+          cp app_icon.png deb_package/usr/share/pixmaps/campus-canteen.png
+          cp campus-canteen.desktop deb_package/usr/share/applications/
+
+          cat << 'EOF' > deb_package/DEBIAN/control
+Package: campus-canteen
+Version: 1.0.0
+Section: utils
+Priority: optional
+Architecture: amd64
+Maintainer: UPES Campus Canteen Team <support@upes.ac.in>
+Description: Campus Canteen POS Software
+ Standalone Point of Sale software for UPES Campus Canteen.
+ Features coupon discounts, encrypted binary databases, and covert admin controls.
+EOF
+
+          dpkg-deb --build deb_package "dist/campus-canteen_1.0.0_amd64.deb"
+
+          # Portable Tarball
+          mkdir -p linux_portable/public
+          cp canteen_billing linux_portable/
+          cp campus-canteen-gui linux_portable/campus-canteen
+          cp public/index.html linux_portable/public/
+          tar -czf "dist/campus-canteen-1.0.0-linux-x86_64.tar.gz" -C linux_portable .
+
+      - name: Upload Linux Installer Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-linux
+          path: |
+            dist/campus-canteen_1.0.0_amd64.deb
+            dist/campus-canteen-1.0.0-linux-x86_64.tar.gz
+          retention-days: 14
+
+  # -----------------------------------------------------------
+  # Release Job - Publishes Release with ONLY Installer Packages
+  # -----------------------------------------------------------
+  release:
+    name: Publish Release (Installers Only)
+    needs: [build-macos, build-windows, build-linux]
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    steps:
+      - name: Download All Platform Installer Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release_assets
+          merge-multiple: true
+
+      - name: Verify Installer Assets
+        run: |
+          ls -lh release_assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
+          name: "Campus Canteen POS v1.0.0 - Production Installers"
+          body: |
+            ## 🍔 Campus Canteen POS - Standalone Production Installers
+
+            Official cross-platform installers for **Campus Canteen POS Software**.
+            Built with pure C high-speed engine, encrypted binary database, secret admin triggers, and modern standalone UI.
+
+            ### ⬇️ Download Platform Installers:
+
+            | Platform | Installer Package | Format | Instructions |
+            | :--- | :--- | :--- | :--- |
+            | 🍏 **macOS** | **`Campus_Canteen_macOS_Installer.dmg`** | Apple Disk Image (DMG) | Open the DMG and drag **Campus Canteen** to Applications. |
+            | 🪟 **Windows** | **`Campus_Canteen_Windows_Setup.exe`** | Windows Setup Wizard | Run setup wizard to install Desktop & Start Menu shortcuts. |
+            | 🐧 **Linux (Debian/Ubuntu)** | **`campus-canteen_1.0.0_amd64.deb`** | Debian Package | Install with `sudo dpkg -i campus-canteen_1.0.0_amd64.deb`. |
+            | 🐧 **Linux (Portable)** | **`campus-canteen-1.0.0-linux-x86_64.tar.gz`** | Tarball Archive | Extract and run `./campus-canteen`. |
+
+            ---
+            *Note: Only standalone compiled installers and installation packages are distributed in this release.*
+          files: |
+            release_assets/Campus_Canteen_macOS_Installer.dmg
+            release_assets/Campus_Canteen_Windows_Setup.exe
+            release_assets/campus-canteen_1.0.0_amd64.deb
+            release_assets/campus-canteen-1.0.0-linux-x86_64.tar.gz
+          draft: false
+          prerelease: false

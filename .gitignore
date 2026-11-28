@@ -1,10 +1,21 @@
 # Pure C Binaries and object files
 canteen_billing
+campus-canteen
+campus-canteen-gui
+CampusCanteen_Windows.exe
 *.o
 *.out
 *.exe
 *.app/
 *.zip
+*.dmg
+*.deb
+*.tar.gz
+dist/
+dmg_root/
+deb_package/
+linux_portable/
+release_assets/
 
 # Persistent encrypted binary database and menu
 canteen_records.bin
