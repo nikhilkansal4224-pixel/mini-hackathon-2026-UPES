@@ -2,7 +2,17 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
+#ifdef _WIN32
+#include <io.h>
+#ifndef S_IRUSR
+#define S_IRUSR 0400
+#endif
+#ifndef S_IWUSR
+#define S_IWUSR 0200
+#endif
+#else
 #include <sys/stat.h>
+#endif
 #include "canteen.h"
 
 #define STORAGE_VERSION 1
@@ -69,7 +79,11 @@ int saveOrderToStorage(int orderId, const OrderItem cart[], int cartCount, float
             return 0;
         }
 
+#ifdef _WIN32
+        _chmod(STORAGE_FILE, _S_IREAD | _S_IWRITE);
+#else
         chmod(STORAGE_FILE, S_IRUSR | S_IWUSR);
+#endif
     } else {
         uint32_t header[2];
         if (fread(header, sizeof(uint32_t), 2, fp) != 2 || header[0] != STORAGE_MAGIC) {

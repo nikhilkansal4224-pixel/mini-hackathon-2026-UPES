@@ -11,7 +11,25 @@ void clearInputBuffer(void) {
     }
 }
 
+#ifdef _WIN32
+#include <windows.h>
+static void initWindowsConsole(void) {
+    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    if (hOut != INVALID_HANDLE_VALUE) {
+        DWORD dwMode = 0;
+        if (GetConsoleMode(hOut, &dwMode)) {
+            dwMode |= ENABLE_VIRTUAL_TERMINAL_PROCESSING;
+            SetConsoleMode(hOut, dwMode);
+        }
+    }
+    SetConsoleOutputCP(CP_UTF8);
+}
+#endif
+
 int main(void) {
+#ifdef _WIN32
+    initWindowsConsole();
+#endif
     MenuItem menu[MAX_MENU_ITEMS];
     int menuCount = initMenu(menu);
 

@@ -1,51 +1,68 @@
-name: Automated Pure C Build & Package
+name: Cross-Platform Pure C Build (Mac, Windows, Linux)
 
 on:
   push:
     branches: [ "main", "master" ]
   pull_request:
     branches: [ "main", "master" ]
-  workflow_dispatch: # Allows one-click manual compile from the GitHub Actions tab
+  workflow_dispatch:
 
 jobs:
-  compile:
-    name: Build Pure C Binary on ${{ matrix.os }}
+  build:
+    name: Build on ${{ matrix.os-name }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
         include:
-          - os: ubuntu-latest
-            artifact_name: canteen_billing-linux-x86_64
           - os: macos-latest
+            os-name: macOS (Universal/ARM64)
+            binary_name: canteen_billing
             artifact_name: canteen_billing-macos
+            is_windows: false
+
+          - os: ubuntu-latest
+            os-name: Linux (Ubuntu x86_64)
+            binary_name: canteen_billing
+            artifact_name: canteen_billing-linux-x86_64
+            is_windows: false
+
+          - os: windows-latest
+            os-name: Windows (x86_64)
+            binary_name: canteen_billing.exe
+            artifact_name: canteen_billing-windows-x86_64.exe
+            is_windows: true
 
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      - name: Compile with GCC (C99 Strict Warnings)
+      - name: Compile on Unix (Mac & Linux)
+        if: ${{ !matrix.is_windows }}
         run: |
           make clean
           make
 
-      - name: Automated Smoke & Verification Test
+      - name: Compile on Windows (MinGW GCC)
+        if: ${{ matrix.is_windows }}
         run: |
-          # 1. Verify clean exit on EOF
-          printf "" | ./canteen_billing
-          # 2. Verify order checkout flow
-          printf "2\n1\n2\n4\n6\n" | ./canteen_billing
-          # 3. Verify covert admin sequence
-          printf "admin\n1\n7\n6\n" | ./canteen_billing
-          echo "Automated tests passed with exit code 0!"
+          gcc -Wall -Wextra -pedantic -std=c99 main.c menu.c billing.c storage.c admin.c -o canteen_billing.exe
 
-      - name: Stage Artifact
+      - name: Automated Smoke & Verification Test (Unix)
+        if: ${{ !matrix.is_windows }}
+        run: |
+          printf "" | ./canteen_billing
+          printf "2\n1\n2\n4\nUPES20\n6\n" | ./canteen_billing
+          printf "2\n1\n2\n4\nadmin123\n1\n7\n6\n" | ./canteen_billing
+          echo "All smoke tests passed on ${{ matrix.os-name }}!"
+
+      - name: Stage Compiled Binary
+        shell: bash
         run: |
           mkdir -p dist
-          cp canteen_billing dist/${{ matrix.artifact_name }}
+          cp ${{ matrix.binary_name }} dist/${{ matrix.artifact_name }}
 
-      - name: Upload Downloadable Standalone Binary
+      - name: Upload Cross-Platform Binary Artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact_name }}

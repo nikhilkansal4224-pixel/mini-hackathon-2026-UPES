@@ -4,19 +4,25 @@ TARGET = canteen_billing
 SRCS = main.c menu.c billing.c storage.c admin.c
 OBJS = $(SRCS:.c=.o)
 
-all: $(TARGET)
+ifeq ($(OS),Windows_NT)
+    BIN = $(TARGET).exe
+else
+    BIN = $(TARGET)
+endif
 
-$(TARGET): $(OBJS)
+all: $(BIN)
+
+$(BIN): $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $^
 
 %.o: %.c canteen.h ui.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
-run: $(TARGET)
-	./$(TARGET)
+run: $(BIN)
+	./$(BIN)
 
 clean:
-	rm -f $(OBJS) $(TARGET)
+	rm -f $(OBJS) $(TARGET) $(TARGET).exe
 
 clean-all: clean
 	rm -f canteen_records.bin canteen_menu.bin

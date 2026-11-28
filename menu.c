@@ -1,6 +1,16 @@
 #include <stdio.h>
 #include <string.h>
+#ifdef _WIN32
+#include <io.h>
+#ifndef S_IRUSR
+#define S_IRUSR 0400
+#endif
+#ifndef S_IWUSR
+#define S_IWUSR 0200
+#endif
+#else
 #include <sys/stat.h>
+#endif
 #include "canteen.h"
 
 // Default menu items to initialize system on first start
@@ -33,7 +43,11 @@ int saveMenuToStorage(const MenuItem menu[], int count) {
         return 0;
     }
 
+#ifdef _WIN32
+    _chmod(MENU_STORAGE_FILE, _S_IREAD | _S_IWRITE);
+#else
     chmod(MENU_STORAGE_FILE, S_IRUSR | S_IWUSR);
+#endif
     fclose(fp);
     return 1;
 }
