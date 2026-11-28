@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Canteen POS - Official Download Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+      --radius: 14px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 4rem;
+    }
+    header {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+    .badge {
+      font-size: 0.75rem;
+      background: #eff6ff;
+      color: var(--primary);
+      padding: 0.25rem 0.6rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      border: 1px solid #bfdbfe;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+    .hero h1 {
+      font-size: 2.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+      color: #0f172a;
+    }
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 1.5rem;
+    }
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3.5rem;
+    }
+    .download-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .download-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08);
+    }
+    .card-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 0.35rem;
+    }
+    .card-desc {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      flex-grow: 1;
+    }
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: var(--primary);
+      color: white;
+      text-decoration: none;
+      padding: 0.85rem 1.25rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: background 0.2s;
+      text-align: center;
+    }
+    .download-btn:hover {
+      background: var(--primary-hover);
+    }
+    .guide-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 3rem;
+    }
+    .guide-section h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+    .os-guides {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+      margin-top: 1.5rem;
+    }
+    .os-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+    .os-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .step-list {
+      padding-left: 1.25rem;
+      font-size: 0.9rem;
+      color: #334155;
+    }
+    .step-list li {
+      margin-bottom: 0.5rem;
+    }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      background: #e2e8f0;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.82rem;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span>🍔</span>
+      <span>Campus Canteen POS</span>
+      <span class="badge">v1.0.0 Production</span>
+    </div>
+    <div>
+      <a href="./app.html" class="download-btn" style="background:#0f172a; padding: 0.5rem 1rem; font-size: 0.85rem;">
+        ⚡ Launch Web App POS
+      </a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="hero">
+      <h1>Download Standalone Installers</h1>
+      <p>
+        Official cross-platform installers for Campus Canteen Point of Sale Software.
+        Built with high-speed C engine, encrypted local database, customer details, and promo coupon discounts.
+      </p>
+    </div>
+
+    <div class="download-grid">
+      <!-- macOS -->
+      <div class="download-card">
+        <div>
+          <div class="card-icon">🍏</div>
+          <div class="card-title">macOS Installer</div>
+          <div class="card-desc">
+            Apple Disk Image (.dmg) with native Cocoa & WebKit window, Dock icon, and zero terminal.
+          </div>
+        </div>
+        <a href="./Campus_Canteen_macOS_Installer.dmg" class="download-btn" download>
+          ⬇️ Download .DMG
+        </a>
+      </div>
+
+      <!-- Windows -->
+      <div class="download-card">
+        <div>
+          <div class="card-icon">🪟</div>
+          <div class="card-title">Windows Setup</div>
+          <div class="card-desc">
+            Standard Setup Wizard (.exe) with Desktop & Start Menu shortcuts and dedicated app window mode.
+          </div>
+        </div>
+        <a href="./Campus_Canteen_Windows_Setup.exe" class="download-btn" download>
+          ⬇️ Download Setup.exe
+        </a>
+      </div>
+
+      <!-- Linux DEB -->
+      <div class="download-card">
+        <div>
+          <div class="card-icon">🐧</div>
+          <div class="card-title">Linux (Ubuntu / Debian)</div>
+          <div class="card-desc">
+            Standard .deb package with system application menu launcher and icon integration.
+          </div>
+        </div>
+        <a href="./campus-canteen_1.0.0_amd64.deb" class="download-btn" download>
+          ⬇️ Download .DEB
+        </a>
+      </div>
+
+      <!-- Linux Portable -->
+      <div class="download-card">
+        <div>
+          <div class="card-icon">📦</div>
+          <div class="card-title">Linux Portable</div>
+          <div class="card-desc">
+            Portable tarball archive (.tar.gz) compatible with Fedora, Arch, and all distributions.
+          </div>
+        </div>
+        <a href="./campus-canteen-1.0.0-linux-x86_64.tar.gz" class="download-btn" download>
+          ⬇️ Download .TAR.GZ
+        </a>
+      </div>
+    </div>
+
+    <!-- Security & First-Time Run Guide -->
+    <div class="guide-section">
+      <h2>🛡️ Installation & Security Guidance</h2>
+      <p style="color: var(--muted); margin-bottom: 1.5rem;">
+        Because this software is distributed independently as open-source without an enterprise certificate authority, your operating system may display a standard security prompt upon first download. Below is the simple verification procedure:
+      </p>
+
+      <div class="os-guides">
+        <div class="os-card">
+          <h3>🪟 Windows SmartScreen Verification</h3>
+          <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem;">
+            When running <code>Campus_Canteen_Windows_Setup.exe</code> on Windows 10/11:
+          </p>
+          <ol class="step-list">
+            <li>If <em>"Windows protected your PC"</em> appears, click on <strong>"More info"</strong>.</li>
+            <li>Click <strong>"Run anyway"</strong>.</li>
+            <li>The setup wizard will install the app and create clean shortcuts on your Desktop and Start Menu.</li>
+          </ol>
+        </div>
+
+        <div class="os-card">
+          <h3>🍏 macOS Gatekeeper Verification</h3>
+          <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem;">
+            When opening <code>Campus Canteen.app</code> on macOS:
+          </p>
+          <ol class="step-list">
+            <li>Open the DMG and drag <strong>Campus Canteen</strong> to <strong>Applications</strong>.</li>
+            <li><strong>Right-click</strong> (or Control-click) <code>Campus Canteen.app</code> in Applications and select <strong>Open</strong>.</li>
+            <li>Click <strong>"Open"</strong> in the verification prompt.</li>
+            <li><em>Optional terminal alternative:</em> <code>xattr -cr "/Applications/Campus Canteen.app"</code></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>Campus Canteen POS Software &bull; UPES Mini Hackathon 2026</p>
+      <p style="font-size: 0.75rem; margin-top: 0.35rem;">
+        Open-source software provided under standard permissive project terms. All rights reserved.
+      </p>
+    </footer>
+  </div>
+
+</body>
+</html>

@@ -67,7 +67,7 @@ int getNextOrderId(void) {
     return maxId + 1;
 }
 
-int saveOrderToStorage(int orderId, const OrderItem cart[], int cartCount, float subtotal, float discount, float finalTotal, const char *couponCode) {
+int saveOrderToStorage(int orderId, const char *customerName, const char *customerPhone, const OrderItem cart[], int cartCount, float subtotal, float discount, float finalTotal, const char *couponCode) {
     FILE *fp = fopen(STORAGE_FILE, "r+b");
 
     if (!fp) {
@@ -102,6 +102,16 @@ int saveOrderToStorage(int orderId, const OrderItem cart[], int cartCount, float
     StoredOrder record;
     memset(&record, 0, sizeof(StoredOrder));
     record.orderId = orderId;
+    if (customerName && strlen(customerName) > 0) {
+        strncpy(record.customerName, customerName, sizeof(record.customerName) - 1);
+    } else {
+        strcpy(record.customerName, "Walk-in");
+    }
+    if (customerPhone && strlen(customerPhone) > 0) {
+        strncpy(record.customerPhone, customerPhone, sizeof(record.customerPhone) - 1);
+    } else {
+        strcpy(record.customerPhone, "N/A");
+    }
     record.timestamp = time(NULL);
     record.itemCount = (cartCount > MAX_CART_ITEMS) ? MAX_CART_ITEMS : cartCount;
     for (int i = 0; i < record.itemCount; i++) {
@@ -186,7 +196,8 @@ void displayOrderHistory(void) {
                record.discount,
                record.finalTotal);
 
-        printf("  ║ " C_CARD_TITLE "  ⤷ Items: ");
+        printf("  ║ " C_CARD_TITLE "  ⤷ Customer: \033[1;37m%-18.18s\033[0m | Phone: \033[1;36m%-14.14s\033[0m | Items: ",
+               record.customerName, record.customerPhone);
         for (int i = 0; i < record.itemCount; i++) {
             printf("%dx %s%s", record.items[i].quantity, record.items[i].name,
                    (i == record.itemCount - 1) ? "" : ", ");

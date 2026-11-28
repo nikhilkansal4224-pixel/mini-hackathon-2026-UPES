@@ -138,7 +138,7 @@ float calculateDiscountWithCoupon(float subtotal, const char *couponCode, char *
     return 0.0f;
 }
 
-void printFinalBill(int orderId, const OrderItem cart[], int cartCount, const char *couponCode) {
+void printFinalBill(int orderId, const char *customerName, const char *customerPhone, const OrderItem cart[], int cartCount, const char *couponCode) {
     if (cartCount == 0) {
         printf("\n" UI_WARNING "No items ordered. Cart is empty.\n");
         return;
@@ -162,6 +162,9 @@ void printFinalBill(int orderId, const OrderItem cart[], int cartCount, const ch
     printf("  ╔═══════════════════════════════════════════════════════════════╗\n");
     printf("  ║                      FINAL CANTEEN BILL                       ║\n");
     printf("  ║ " C_CARD_MAGENTA "Order ID: #%-7d" C_CARD_GREEN "               " C_CARD_CYAN "%24s" C_CARD_GREEN " ║\n", orderId, timeStr);
+    printf("  ║ " C_CARD_TITLE "Customer: %-26.26s" C_CARD_GREEN "  " C_CARD_TITLE "Phone: %-16.16s" C_CARD_GREEN " ║\n",
+           (customerName && strlen(customerName) > 0) ? customerName : "Walk-in",
+           (customerPhone && strlen(customerPhone) > 0) ? customerPhone : "N/A");
     printf("  ╠══════════════════════╦══════╦════════════════╦════════════════╣\n");
     printf("  ║ %-20s ║ %-4s ║ %-14s ║ %-14s ║\n", "Item", "Qty", "Rate (Rs)", "Amount (Rs)");
     printf("  ╠══════════════════════╬══════╬════════════════╬════════════════╣\n");

@@ -10,6 +10,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   # -----------------------------------------------------------
@@ -38,7 +40,7 @@ jobs:
       - name: Smoke Test CLI
         run: |
           printf "" | ./canteen_billing
-          printf "2\n1\n2\n4\nUPES20\n6\n" | ./canteen_billing
+          printf "2\n1\n2\n4\nTest Customer\n9999999999\nUPES20\n6\n" | ./canteen_billing
 
       - name: Upload macOS Installer Artifact
         uses: actions/upload-artifact@v4
@@ -101,7 +103,7 @@ jobs:
       - name: Smoke Test CLI
         run: |
           printf "" | ./canteen_billing
-          printf "2\n1\n2\n4\nUPES20\n6\n" | ./canteen_billing
+          printf "2\n1\n2\n4\nTest Customer\n9999999999\nUPES20\n6\n" | ./canteen_billing
 
       - name: Build Debian (.deb) Package and Portable Tarball
         run: |
@@ -138,14 +140,17 @@ jobs:
           retention-days: 14
 
   # -----------------------------------------------------------
-  # Release Job - Publishes Release with ONLY Installer Packages
+  # Release Job - Publishes Release & GitHub Pages Portal
   # -----------------------------------------------------------
   release:
-    name: Publish Release (Installers Only)
+    name: Publish Release & GitHub Pages Portal
     needs: [build-macos, build-windows, build-linux]
     runs-on: ubuntu-latest
     if: github.event_name != 'pull_request'
     steps:
+      - name: Checkout Source Code for Pages Portal
+        uses: actions/checkout@v4
+
       - name: Download All Platform Installer Artifacts
         uses: actions/download-artifact@v4
         with:
@@ -165,7 +170,7 @@ jobs:
             ## 🍔 Campus Canteen POS - Standalone Production Installers
 
             Official cross-platform installers for **Campus Canteen POS Software**.
-            Built with pure C high-speed engine, encrypted binary database, secret admin triggers, and modern standalone UI.
+            Built with pure C high-speed engine, encrypted binary database, customer details, secret admin triggers, and modern standalone UI.
 
             ### ⬇️ Download Platform Installers:
 
@@ -181,3 +186,25 @@ jobs:
           files: release_assets/*
           draft: false
           prerelease: false
+
+      - name: Prepare GitHub Pages Distribution Site
+        run: |
+          mkdir -p pages_site
+          cp -r docs/* pages_site/
+          cp release_assets/* pages_site/
+          ls -la pages_site
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+        continue-on-error: true
+
+      - name: Upload GitHub Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages_site
+        continue-on-error: true
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true

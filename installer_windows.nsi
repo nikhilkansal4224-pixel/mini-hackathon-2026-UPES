@@ -7,6 +7,14 @@ InstallDir "$PROGRAMFILES\Campus Canteen"
 InstallDirRegKey HKLM "Software\Campus Canteen" "Install_Dir"
 RequestExecutionLevel admin
 
+; Version Information
+VIProductVersion "1.0.0.0"
+VIAddVersionKey "ProductName" "Campus Canteen POS"
+VIAddVersionKey "CompanyName" "UPES Campus Canteen Team"
+VIAddVersionKey "LegalCopyright" "(C) 2026 UPES"
+VIAddVersionKey "FileDescription" "Campus Canteen POS Standalone Installer"
+VIAddVersionKey "FileVersion" "1.0.0.0"
+
 ; UI Settings
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Welcome to Campus Canteen POS Setup"

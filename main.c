@@ -131,6 +131,35 @@ int main(void) {
                         break;
                     }
 
+                    char customerName[64] = "Walk-in Customer";
+                    char customerPhone[24] = "N/A";
+
+                    printf("  👤 Enter Customer Name (press Enter for Walk-in): ");
+                    char nameBuf[64];
+                    if (fgets(nameBuf, sizeof(nameBuf), stdin) != NULL) {
+                        size_t nlen = strlen(nameBuf);
+                        while (nlen > 0 && (nameBuf[nlen - 1] == '\n' || nameBuf[nlen - 1] == '\r')) {
+                            nameBuf[--nlen] = '\0';
+                        }
+                        if (nlen > 0) {
+                            strncpy(customerName, nameBuf, sizeof(customerName) - 1);
+                            customerName[sizeof(customerName) - 1] = '\0';
+                        }
+                    }
+
+                    printf("  📱 Enter Contact Number (press Enter for N/A): ");
+                    char phoneBuf[24];
+                    if (fgets(phoneBuf, sizeof(phoneBuf), stdin) != NULL) {
+                        size_t plen = strlen(phoneBuf);
+                        while (plen > 0 && (phoneBuf[plen - 1] == '\n' || phoneBuf[plen - 1] == '\r')) {
+                            phoneBuf[--plen] = '\0';
+                        }
+                        if (plen > 0) {
+                            strncpy(customerPhone, phoneBuf, sizeof(customerPhone) - 1);
+                            customerPhone[sizeof(customerPhone) - 1] = '\0';
+                        }
+                    }
+
                     int orderId = getNextOrderId();
                     float subtotal = calculateSubtotal(cart, cartCount);
                     char discountLabel[48];
@@ -138,10 +167,10 @@ int main(void) {
                     float finalTotal = subtotal - discount;
 
                     // 1. Print formatted bill
-                    printFinalBill(orderId, cart, cartCount, couponCode);
+                    printFinalBill(orderId, customerName, customerPhone, cart, cartCount, couponCode);
 
                     // 2. Save order to persistent encrypted storage
-                    if (saveOrderToStorage(orderId, cart, cartCount, subtotal, discount, finalTotal, couponCode)) {
+                    if (saveOrderToStorage(orderId, customerName, customerPhone, cart, cartCount, subtotal, discount, finalTotal, couponCode)) {
                         printf(UI_SUCCESS "Order #%d saved securely to '%s'.\n", orderId, STORAGE_FILE);
                     } else {
                         printf(UI_WARNING "Could not save order #%d to persistent storage.\n", orderId);

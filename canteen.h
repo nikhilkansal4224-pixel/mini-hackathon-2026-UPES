@@ -15,6 +15,9 @@
 #define MENU_STORAGE_MAGIC 0x4D454E55 // "MENU"
 #define ADMIN_SECRET_CODE "admin123"
 
+#define MAX_CUSTOMER_NAME 64
+#define MAX_PHONE_LEN 24
+
 typedef struct {
     int id;
     char name[40];
@@ -32,6 +35,8 @@ typedef struct {
 // Persistent Secure Storage Structure
 typedef struct {
     int orderId;
+    char customerName[MAX_CUSTOMER_NAME];
+    char customerPhone[MAX_PHONE_LEN];
     time_t timestamp;
     int itemCount;
     OrderItem items[MAX_CART_ITEMS];
@@ -56,11 +61,11 @@ void viewCurrentCart(const OrderItem cart[], int cartCount);
 float calculateSubtotal(const OrderItem cart[], int cartCount);
 float calculateDiscount(float subtotal);
 float calculateDiscountWithCoupon(float subtotal, const char *couponCode, char *discountLabel, size_t labelSize);
-void printFinalBill(int orderId, const OrderItem cart[], int cartCount, const char *couponCode);
+void printFinalBill(int orderId, const char *customerName, const char *customerPhone, const OrderItem cart[], int cartCount, const char *couponCode);
 
 // Storage & Analytics Module Prototypes
 int getNextOrderId(void);
-int saveOrderToStorage(int orderId, const OrderItem cart[], int cartCount, float subtotal, float discount, float finalTotal, const char *couponCode);
+int saveOrderToStorage(int orderId, const char *customerName, const char *customerPhone, const OrderItem cart[], int cartCount, float subtotal, float discount, float finalTotal, const char *couponCode);
 void displayOrderHistory(void);
 void displayDetailedRevenueAnalytics(void);
 

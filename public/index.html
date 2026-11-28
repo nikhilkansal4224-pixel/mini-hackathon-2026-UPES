@@ -615,6 +615,13 @@
           </div>
 
           <div class="cart-summary">
+            <div style="margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px dashed var(--border);">
+              <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.35rem;">👤 CUSTOMER DETAILS</label>
+              <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+                <input type="text" id="cust-name" class="coupon-input" placeholder="Customer Name (e.g. Rahul Sharma)" style="width: 100%; font-size: 0.85rem;">
+                <input type="tel" id="cust-phone" class="coupon-input" placeholder="Contact Number (e.g. 9876543210)" style="width: 100%; font-size: 0.85rem;">
+              </div>
+            </div>
             <div class="summary-row">
               <span>Subtotal</span>
               <span id="cart-subtotal">₹0.00</span>
@@ -649,6 +656,8 @@
           <thead>
             <tr>
               <th>Order ID</th>
+              <th>Customer</th>
+              <th>Contact</th>
               <th>Date & Time</th>
               <th>Items Ordered</th>
               <th>Coupon</th>
@@ -721,6 +730,14 @@
       <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.35rem;">
         <span>Order Number:</span>
         <strong id="rcpt-order-id">#1001</strong>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.35rem;">
+        <span>Customer Name:</span>
+        <strong id="rcpt-customer-name">Walk-in</strong>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.35rem;">
+        <span>Contact Phone:</span>
+        <span id="rcpt-customer-phone">N/A</span>
       </div>
       <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.75rem;">
         <span>Date & Time:</span>
@@ -971,6 +988,9 @@
     // Checkout
     function checkoutOrder() {
       if (cart.length === 0) return;
+      const custName = (document.getElementById('cust-name').value || '').trim() || 'Walk-in Customer';
+      const custPhone = (document.getElementById('cust-phone').value || '').trim() || 'N/A';
+
       const subtotal = cart.reduce((s, c) => s + (c.unitPrice * c.quantity), 0);
       let discount = 0;
       let discLabel = "Discount";
@@ -990,6 +1010,8 @@
 
       const receipt = {
         orderId,
+        customerName: custName,
+        customerPhone: custPhone,
         dateStr: new Date().toLocaleString(),
         items: [...cart],
         subtotal,
@@ -1004,11 +1026,15 @@
 
       showReceipt(receipt);
       clearCart();
-      showToast(`Order #${orderId} Completed!`);
+      document.getElementById('cust-name').value = '';
+      document.getElementById('cust-phone').value = '';
+      showToast(`Order #${orderId} for ${custName} Completed!`);
     }
 
     function showReceipt(rcpt) {
       document.getElementById('rcpt-order-id').textContent = `#${rcpt.orderId}`;
+      document.getElementById('rcpt-customer-name').textContent = rcpt.customerName || 'Walk-in';
+      document.getElementById('rcpt-customer-phone').textContent = rcpt.customerPhone || 'N/A';
       document.getElementById('rcpt-date').textContent = rcpt.dateStr;
       const tb = document.getElementById('rcpt-items-tbody');
       tb.innerHTML = '';
@@ -1038,7 +1064,7 @@
       const tb = document.getElementById('history-tbody');
       tb.innerHTML = '';
       if (orders.length === 0) {
-        tb.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:2rem; color:#94a3b8;">No orders recorded yet.</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:2rem; color:#94a3b8;">No orders recorded yet.</td></tr>`;
         return;
       }
       [...orders].reverse().forEach(o => {
@@ -1046,6 +1072,8 @@
         const itStr = o.items.map(i => `${i.quantity}x ${i.name}`).join(', ');
         tr.innerHTML = `
           <td><strong>#${o.orderId}</strong></td>
+          <td><strong>${o.customerName || 'Walk-in'}</strong></td>
+          <td><small>${o.customerPhone || 'N/A'}</small></td>
           <td><small>${o.dateStr}</small></td>
           <td>${itStr}</td>
           <td><span style="font-size:0.75rem; background:#f1f5f9; padding:2px 6px; border-radius:4px;">${o.couponCode || 'NONE'}</span></td>
