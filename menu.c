@@ -1,15 +1,20 @@
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
 #ifdef _WIN32
 #include <io.h>
+#ifndef _S_IREAD
+#define _S_IREAD 0400
+#endif
+#ifndef _S_IWRITE
+#define _S_IWRITE 0200
+#endif
 #ifndef S_IRUSR
 #define S_IRUSR 0400
 #endif
 #ifndef S_IWUSR
 #define S_IWUSR 0200
 #endif
-#else
-#include <sys/stat.h>
 #endif
 #include "canteen.h"
 
