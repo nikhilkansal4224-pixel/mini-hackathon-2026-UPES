@@ -59,21 +59,22 @@ jobs:
 
       - name: Setup NSIS Compiler
         run: |
-          if (!(Get-Command makensis -ErrorAction SilentlyContinue)) {
-            choco install nsis -y
-          }
+          choco install nsis -y
+          "C:\Program Files (x86)\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "C:\Program Files\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Compile Windows C Executables
         shell: cmd
         run: |
           gcc -Wall -Wextra -pedantic -std=c99 main.c menu.c billing.c storage.c admin.c -o canteen_billing.exe
           gcc -mwindows gui_windows.c -o CampusCanteen_Windows.exe
-          mkdir dist
+          if not exist dist mkdir dist
 
       - name: Build Windows Setup Wizard via NSIS
         shell: cmd
         run: |
-          makensis installer_windows.nsi
+          set "PATH=%PATH%;C:\Program Files (x86)\NSIS;C:\Program Files\NSIS"
+          makensis.exe installer_windows.nsi
 
       - name: Upload Windows Installer Artifact
         uses: actions/upload-artifact@v4
@@ -177,10 +178,6 @@ jobs:
 
             ---
             *Note: Only standalone compiled installers and installation packages are distributed in this release.*
-          files: |
-            release_assets/Campus_Canteen_macOS_Installer.dmg
-            release_assets/Campus_Canteen_Windows_Setup.exe
-            release_assets/campus-canteen_1.0.0_amd64.deb
-            release_assets/campus-canteen-1.0.0-linux-x86_64.tar.gz
+          files: release_assets/*
           draft: false
           prerelease: false
