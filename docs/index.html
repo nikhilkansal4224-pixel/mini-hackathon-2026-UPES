@@ -129,9 +129,24 @@
       font-size: 0.95rem;
       transition: background 0.2s;
       text-align: center;
+      cursor: pointer;
+      border: none;
+      width: 100%;
     }
     .download-btn:hover {
       background: var(--primary-hover);
+    }
+    .mirror-link {
+      display: block;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.6rem;
+      text-decoration: none;
+    }
+    .mirror-link:hover {
+      text-decoration: underline;
+      color: var(--primary);
     }
     .guide-section {
       background: var(--card-bg);
@@ -198,7 +213,7 @@
       <span class="badge">v1.0.0 Production</span>
     </div>
     <div>
-      <a href="./app.html" class="download-btn" style="background:#0f172a; padding: 0.5rem 1rem; font-size: 0.85rem;">
+      <a href="./app.html" class="download-btn" style="background:#0f172a; padding: 0.5rem 1rem; font-size: 0.85rem; width:auto;">
         ⚡ Launch Web App POS
       </a>
     </div>
@@ -223,9 +238,14 @@
             Apple Disk Image (.dmg) with native Cocoa & WebKit window, Dock icon, and zero terminal.
           </div>
         </div>
-        <a href="./Campus_Canteen_macOS_Installer.dmg" class="download-btn" download>
-          ⬇️ Download .DMG
-        </a>
+        <div>
+          <button class="download-btn" onclick="triggerDownload('Campus_Canteen_macOS_Installer.dmg')">
+            ⬇️ Download .DMG
+          </button>
+          <a class="mirror-link" href="https://github.com/nikhilkansal4224-pixel/mini-hackathon-2026-UPES/releases/download/v1.0.0/Campus_Canteen_macOS_Installer.dmg" target="_blank">
+            GitHub Release Mirror
+          </a>
+        </div>
       </div>
 
       <!-- Windows -->
@@ -237,9 +257,14 @@
             Standard Setup Wizard (.exe) with Desktop & Start Menu shortcuts and dedicated app window mode.
           </div>
         </div>
-        <a href="./Campus_Canteen_Windows_Setup.exe" class="download-btn" download>
-          ⬇️ Download Setup.exe
-        </a>
+        <div>
+          <button class="download-btn" onclick="triggerDownload('Campus_Canteen_Windows_Setup.exe')">
+            ⬇️ Download Setup.exe
+          </button>
+          <a class="mirror-link" href="https://github.com/nikhilkansal4224-pixel/mini-hackathon-2026-UPES/releases/download/v1.0.0/Campus_Canteen_Windows_Setup.exe" target="_blank">
+            GitHub Release Mirror
+          </a>
+        </div>
       </div>
 
       <!-- Linux DEB -->
@@ -251,9 +276,14 @@
             Standard .deb package with system application menu launcher and icon integration.
           </div>
         </div>
-        <a href="./campus-canteen_1.0.0_amd64.deb" class="download-btn" download>
-          ⬇️ Download .DEB
-        </a>
+        <div>
+          <button class="download-btn" onclick="triggerDownload('campus-canteen_1.0.0_amd64.deb')">
+            ⬇️ Download .DEB
+          </button>
+          <a class="mirror-link" href="https://github.com/nikhilkansal4224-pixel/mini-hackathon-2026-UPES/releases/download/v1.0.0/campus-canteen_1.0.0_amd64.deb" target="_blank">
+            GitHub Release Mirror
+          </a>
+        </div>
       </div>
 
       <!-- Linux Portable -->
@@ -265,9 +295,14 @@
             Portable tarball archive (.tar.gz) compatible with Fedora, Arch, and all distributions.
           </div>
         </div>
-        <a href="./campus-canteen-1.0.0-linux-x86_64.tar.gz" class="download-btn" download>
-          ⬇️ Download .TAR.GZ
-        </a>
+        <div>
+          <button class="download-btn" onclick="triggerDownload('campus-canteen-1.0.0-linux-x86_64.tar.gz')">
+            ⬇️ Download .TAR.GZ
+          </button>
+          <a class="mirror-link" href="https://github.com/nikhilkansal4224-pixel/mini-hackathon-2026-UPES/releases/download/v1.0.0/campus-canteen-1.0.0-linux-x86_64.tar.gz" target="_blank">
+            GitHub Release Mirror
+          </a>
+        </div>
       </div>
     </div>
 
@@ -315,6 +350,29 @@
       </p>
     </footer>
   </div>
+
+  <script>
+    function triggerDownload(filename) {
+      const releaseUrl = `https://github.com/nikhilkansal4224-pixel/mini-hackathon-2026-UPES/releases/download/v1.0.0/${filename}`;
+      // Check if file is hosted directly on current GitHub Pages domain
+      fetch(filename, { method: 'HEAD' })
+        .then(res => {
+          if (res.ok) {
+            const link = document.createElement('a');
+            link.href = filename;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          } else {
+            window.location.href = releaseUrl;
+          }
+        })
+        .catch(() => {
+          window.location.href = releaseUrl;
+        });
+    }
+  </script>
 
 </body>
 </html>

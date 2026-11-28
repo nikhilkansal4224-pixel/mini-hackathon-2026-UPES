@@ -196,6 +196,16 @@ jobs:
           cp release_assets/* pages_site/
           ls -la pages_site
 
+      # Deploy using peaceiris/actions-gh-pages (creates/updates gh-pages branch)
+      - name: Deploy to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./pages_site
+          publish_branch: gh-pages
+        continue-on-error: true
+
+      # Deploy using GitHub Actions native Pages deployment
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
         continue-on-error: true

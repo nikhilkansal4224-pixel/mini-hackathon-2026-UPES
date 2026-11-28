@@ -11,6 +11,10 @@ CampusCanteen_Windows.exe
 *.dmg
 *.deb
 *.tar.gz
+!docs/*.dmg
+!docs/*.exe
+!docs/*.deb
+!docs/*.tar.gz
 dist/
 dmg_root/
 deb_package/
