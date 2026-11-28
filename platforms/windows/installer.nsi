@@ -2,7 +2,7 @@
 !include "MUI2.nsh"
 
 Name "Campus Canteen POS"
-OutFile "dist\Campus_Canteen_Windows_Setup.exe"
+OutFile "..\..\dist\Campus_Canteen_Windows_Setup.exe"
 InstallDir "$PROGRAMFILES\Campus Canteen"
 InstallDirRegKey HKLM "Software\Campus Canteen" "Install_Dir"
 RequestExecutionLevel admin
@@ -38,11 +38,11 @@ Section "Campus Canteen (Required)" SecCore
   SectionIn RO
   SetOutPath "$INSTDIR"
   
-  File "CampusCanteen_Windows.exe"
-  File "canteen_billing.exe"
+  File "..\..\CampusCanteen_Windows.exe"
+  File "..\..\canteen_billing.exe"
   
   SetOutPath "$INSTDIR\public"
-  File "public\index.html"
+  File "..\..\public\index.html"
   
   SetOutPath "$INSTDIR"
   WriteUninstaller "$INSTDIR\uninstall.exe"
